@@ -144,7 +144,7 @@ jobs:
           open(mf_path, 'w').write(mf)
           print('Manifest OK ->', app_id)
 
-          # ---------- 2. Gradle: minSdk 23 + release signing ----------
+          # ---------- 2. Gradle: minSdk 23, target/compile SDK 36 + release signing ----------
           kts = 'android/app/build.gradle.kts'
           groovy = 'android/app/build.gradle'
           path = kts if os.path.exists(kts) else groovy
@@ -153,6 +153,15 @@ jobs:
 
           g = g.replace('minSdk = flutter.minSdkVersion', 'minSdk = 23')
           g = g.replace('minSdkVersion flutter.minSdkVersion', 'minSdkVersion 23')
+
+          # Google Play requires Android 16 (API 36) from 31 Aug 2026.
+          # Pin it here so a Flutter version change can't lower it.
+          g = g.replace('compileSdk = flutter.compileSdkVersion', 'compileSdk = 36')
+          g = g.replace('compileSdkVersion flutter.compileSdkVersion', 'compileSdkVersion 36')
+          g = g.replace('targetSdk = flutter.targetSdkVersion', 'targetSdk = 36')
+          g = g.replace('targetSdkVersion flutter.targetSdkVersion', 'targetSdkVersion 36')
+          assert ('targetSdk = 36' in g) or ('targetSdkVersion 36' in g), \
+              'could not set targetSdk to 36 in ' + path
 
           # plugins (ads, notifications, widget) need NDK 27
           g = g.replace('ndkVersion = flutter.ndkVersion',
